@@ -1,0 +1,29 @@
+{
+  "id": "spotify",
+  "name": "Spotify",
+  "version": "1.4.0",
+  "apiVersion": 1,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/spotify",
+  "description": "Enlaza artistas, álbumes y canciones de Spotify, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas que sigues y los álbumes y canciones que guardaste. Necesita tu cuenta de Spotify y una app tuya en developer.spotify.com; sin ellas, importa tu biblioteca desde YourLibrary.json de la exportación de datos de tu cuenta.",
+  "sites": [
+    { "host": "api.spotify.com", "requests": 90, "perSeconds": 30, "daily": 1000 },
+    { "host": "i.scdn.co", "requests": 25, "perSeconds": 1 }
+  ],
+  "linkHosts": ["open.spotify.com"],
+  "account": {
+    "kind": "oauth",
+    "authorize": "https://accounts.spotify.com/authorize",
+    "token": "https://accounts.spotify.com/api/token",
+    "scopes": ["user-follow-read", "user-library-read"],
+    "hosts": ["api.spotify.com"],
+    "help": "Crea una app en developer.spotify.com/dashboard con la Web API, registra en ella la dirección de vuelta de abajo y pega aquí su client id. Spotify pide que el dueño de la app tenga Premium y solo deja entrar a las cuentas que agregues en User Management (hasta 5)."
+  },
+  "importFrom": ["account", "file"],
+  "albumLabels": false,
+  "operations": {
+    "resolve": ["artist", "album", "song"],
+    "search": ["artist", "album", "song"],
+    "releases": ["artist"],
+    "import": ["artist", "album", "song"]
+  }
+}

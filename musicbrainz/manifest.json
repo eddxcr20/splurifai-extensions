@@ -1,0 +1,20 @@
+{
+  "id": "musicbrainz",
+  "name": "MusicBrainz",
+  "version": "1.3.0",
+  "apiVersion": 1,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/musicbrainz",
+  "description": "Enlaza artistas, álbumes, canciones y disqueras de MusicBrainz, busca en su catálogo, revisa los lanzamientos oficiales de artistas y disqueras y encuentra la disquera de un álbum por su código de barras. Usa la API pública, sin cuenta, a una petición por segundo. Las portadas vienen de Cover Art Archive, que las sirve desde los servidores del Internet Archive; en la búsqueda se piden solo las que se ven y un resultado sin portada muestra su ícono.",
+  "sites": [
+    { "host": "musicbrainz.org", "requests": 1, "perSeconds": 1 },
+    { "host": "coverartarchive.org", "requests": 10, "perSeconds": 1 },
+    { "host": "archive.org", "subdomains": true, "requests": 10, "perSeconds": 1 }
+  ],
+  "linkHosts": ["musicbrainz.org", "beta.musicbrainz.org"],
+  "operations": {
+    "resolve": ["artist", "album", "song", "label"],
+    "search": ["artist", "album", "song", "label"],
+    "releases": ["artist", "label"],
+    "lookup": ["album"]
+  }
+}
