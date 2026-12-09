@@ -1,0 +1,16 @@
+{
+  "id": "local-files",
+  "name": "Archivos locales",
+  "version": "1.4.0",
+  "apiVersion": 1,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/local-files",
+  "description": "Enlaza las canciones de tu catálogo con los archivos de música de las carpetas que le des: los reconoce por sus etiquetas (MP3, AAC, FLAC, Ogg, Opus, M4A, WAV y AIFF) o, sin ellas, por su nombre, e importa las canciones que haya en ellas. No contacta ningún sitio y tus archivos no salen del dispositivo.",
+  "sites": [],
+  "linkHosts": [],
+  "folders": true,
+  "operations": {
+    "locate": ["song"],
+    "import": ["song"]
+  },
+  "importFrom": ["folders"]
+}

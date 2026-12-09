@@ -13,11 +13,11 @@
     {
       "id": "musicbrainz",
       "name": "MusicBrainz",
-      "description": "Enlaza artistas, álbumes, canciones y disqueras de MusicBrainz, busca en su catálogo, revisa los lanzamientos oficiales de artistas y disqueras y encuentra la disquera de un álbum por su código de barras. Usa la API pública, sin cuenta, a una petición por segundo. Las portadas vienen de Cover Art Archive, que las sirve desde los servidores del Internet Archive; en la búsqueda se piden solo las que se ven y un resultado sin portada muestra su ícono.",
-      "version": "1.3.0",
+      "description": "Enlaza artistas, álbumes, canciones y disqueras de MusicBrainz, busca en su catálogo, revisa los lanzamientos oficiales de artistas y disqueras y encuentra la disquera de un álbum por su código de barras. Usa la API pública, sin cuenta, a una petición por segundo. Las portadas vienen de Cover Art Archive, que las sirve desde los servidores del Internet Archive; en la búsqueda se piden solo las que se ven y un resultado sin portada muestra su ícono. No incluye imágenes de artistas ni de disqueras, solo de álbumes y sencillos.",
+      "version": "1.3.1",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "musicbrainz-1.3.0.splurifai"
+      "url": "musicbrainz-1.3.1.splurifai"
     },
     {
       "id": "spotify",
@@ -27,6 +27,15 @@
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
       "url": "spotify-1.4.0.splurifai"
+    },
+    {
+      "id": "local-files",
+      "name": "Archivos locales",
+      "description": "Enlaza las canciones de tu catálogo con los archivos de música de las carpetas que le des: los reconoce por sus etiquetas (MP3, AAC, FLAC, Ogg, Opus, M4A, WAV y AIFF) o, sin ellas, por su nombre, e importa las canciones que haya en ellas. No contacta ningún sitio y tus archivos no salen del dispositivo.",
+      "version": "1.4.0",
+      "apiVersion": 1,
+      "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
+      "url": "local-files-1.4.0.splurifai"
     }
   ]
 }
