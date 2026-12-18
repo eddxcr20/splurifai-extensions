@@ -4,6 +4,8 @@ const PATH_BY_KIND = { artist: "artist", album: "album", song: "track" };
 const RESULTS_BY_KIND = { artist: "artists", album: "albums", song: "tracks" };
 const RELEASE_TYPES = { album: "album", single: "single", compilation: "compilation" };
 const AUTHOR_GROUPS = "album,single,compilation";
+const GUEST_GROUPS = `${AUTHOR_GROUPS},appears_on`;
+const SEARCH_KINDS = Object.keys(PATH_BY_KIND);
 const SEARCH_PAGE = 10;
 const SEARCH_END = 1000;
 const LIST_PAGE = 50;
@@ -182,6 +184,26 @@ function listed(kind, items) {
   return items.filter((item) => item?.id && !item.is_local).map((item) => listedItem(kind, item));
 }
 
+function interleave(lists) {
+  const items = [];
+  for (let index = 0; lists.some((list) => index < list.length); index += 1) {
+    for (const list of lists) if (index < list.length) items.push(list[index]);
+  }
+  return items;
+}
+
+async function searchAll(query, cursor) {
+  const offset = cursorIndex(cursor);
+  const types = SEARCH_KINDS.map((kind) => PATH_BY_KIND[kind]).join(",");
+  const body = await api(`/search?q=${encodeURIComponent(query)}&type=${types}&limit=${SEARCH_PAGE}&offset=${offset}`);
+  const pages = SEARCH_KINDS.map((kind) => body[RESULTS_BY_KIND[kind]] ?? { items: [], next: null });
+  const following = offset + SEARCH_PAGE;
+  return {
+    items: interleave(pages.map((page, index) => listed(SEARCH_KINDS[index], page.items))),
+    next: pages.some((page) => page.next) && following < SEARCH_END ? String(following) : null,
+  };
+}
+
 function isrcOf(value) {
   const isrc = String(value ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   return /^[A-Z0-9]{12}$/.test(isrc) ? isrc : null;
@@ -327,23 +349,24 @@ const SAVED = {
   song: (cursor) => savedItems("/me/tracks", cursor),
 };
 
-function release(album) {
+function release(album, artistId) {
+  const authored = !artistId || (album.artists ?? []).some((artist) => artist.id === artistId);
   return {
     url: canonical("album", album.id),
     title: album.name,
     date: releaseDate(album.release_date),
     releaseType: releaseType(album.album_type),
     catalogNumber: null,
-    role: "author",
+    role: authored ? "author" : "guest",
     imageUrl: imageOf(album.images),
   };
 }
 
-async function artistAlbums(id) {
+async function artistAlbums(id, guests) {
   const albums = new Map();
   let offset = 0;
   while (true) {
-    const page = await api(withPage(`/artists/${id}/albums?include_groups=${AUTHOR_GROUPS}`, offset, RELEASES_PAGE));
+    const page = await api(withPage(`/artists/${id}/albums?include_groups=${guests ? GUEST_GROUPS : AUTHOR_GROUPS}`, offset, RELEASES_PAGE));
     for (const album of page.items.filter((item) => item?.id)) albums.set(album.id, album);
     offset += page.items.length;
     if (!page.items.length || offset >= (page.total ?? 0)) return [...albums.values()];
@@ -357,6 +380,7 @@ export default {
   },
 
   async search({ query, kind, cursor }) {
+    if (!kind) return searchAll(query, cursor);
     if (!PATH_BY_KIND[kind]) host.fail("unsupported", kind);
     const offset = cursorIndex(cursor);
     const body = await api(
@@ -378,9 +402,10 @@ export default {
     return { items: imported(kind, page.items), next: page.next };
   },
 
-  async releases({ url, kind }) {
+  async releases({ url, kind, guests }) {
     if (kind !== "artist") host.fail("unsupported", kind);
-    const albums = await artistAlbums(await locate(url, "artist"));
-    return { items: albums.map(release), next: null };
+    const id = await locate(url, "artist");
+    const albums = await artistAlbums(id, guests === true);
+    return { items: albums.map((album) => release(album, id)), next: null };
   },
 };

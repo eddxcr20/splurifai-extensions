@@ -1,6 +1,7 @@
 const API = "https://api.deezer.com";
 const WEB = "https://www.deezer.com";
 const PATH_BY_KIND = { artist: "artist", album: "album", song: "track" };
+const SEARCH_KINDS = ["artist", "album", "song"];
 const SEARCH_PAGE = 25;
 const LIST_PAGE = 100;
 const IMPORT_PAGE = 5000;
@@ -189,6 +190,42 @@ function searchItem(kind, item) {
   };
 }
 
+function interleave(lists) {
+  const items = [];
+  for (let index = 0; lists.some((list) => index < list.length); index += 1) {
+    for (const list of lists) if (index < list.length) items.push(list[index]);
+  }
+  return items;
+}
+
+function allCursor(cursor) {
+  const fresh = Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, 0]));
+  if (!cursor) return fresh;
+  try {
+    const parsed = JSON.parse(cursor);
+    const pending = Object.fromEntries(
+      SEARCH_KINDS.filter((kind) => Number.isInteger(parsed[kind]) && parsed[kind] >= 0).map((kind) => [kind, parsed[kind]]),
+    );
+    return Object.keys(pending).length ? pending : fresh;
+  } catch {
+    return fresh;
+  }
+}
+
+async function searchAll(query, cursor) {
+  const pending = allCursor(cursor);
+  const lists = [];
+  const next = {};
+  for (const kind of SEARCH_KINDS) {
+    if (!(kind in pending)) continue;
+    const index = pending[kind];
+    const page = await api(`/search/${PATH_BY_KIND[kind]}?q=${encodeURIComponent(query)}&index=${index}&limit=${SEARCH_PAGE}`);
+    lists.push(page.data.map((item) => searchItem(kind, item)));
+    if (page.next) next[kind] = index + SEARCH_PAGE;
+  }
+  return { items: interleave(lists), next: Object.keys(next).length ? JSON.stringify(next) : null };
+}
+
 function importItem(kind, item) {
   const liked = { ...searchItem(kind, item), likedAt: likedAtOf(item.time_add) };
   if (kind === "album") return { ...liked, tracks: null };
@@ -249,6 +286,7 @@ export default {
   },
 
   async search({ query, kind, cursor }) {
+    if (!kind) return searchAll(query, cursor);
     if (!PATH_BY_KIND[kind]) host.fail("unsupported", kind);
     const index = cursorIndex(cursor);
     const page = await api(`/search/${PATH_BY_KIND[kind]}?q=${encodeURIComponent(query)}&index=${index}&limit=${SEARCH_PAGE}`);

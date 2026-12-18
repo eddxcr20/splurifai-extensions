@@ -3,6 +3,7 @@ const WEB = "https://musicbrainz.org";
 const COVERS = "https://coverartarchive.org/release";
 const PATH_BY_KIND = { artist: "artist", album: "release", song: "recording", label: "label" };
 const RESULTS_BY_KIND = { artist: "artists", album: "releases", song: "recordings", label: "labels" };
+const SEARCH_KINDS = Object.keys(PATH_BY_KIND);
 const SEARCH_PAGE = 25;
 const BROWSE_PAGE = 100;
 const RELEASE_TYPES = { Album: "album", Single: "single", EP: "ep" };
@@ -57,8 +58,14 @@ function parseBody(text) {
   }
 }
 
+function throttled(status) {
+  return status === 429 || status === 503;
+}
+
 async function api(path) {
-  const response = await host.http.fetch({ url: `${API}${path}${path.includes("?") ? "&" : "?"}fmt=json` });
+  const request = { url: `${API}${path}${path.includes("?") ? "&" : "?"}fmt=json` };
+  let response = await host.http.fetch(request);
+  if (throttled(response.status)) response = await host.http.fetch(request);
   failOnStatus(response.status);
   return parseBody(response.body);
 }
@@ -209,6 +216,59 @@ function searchItem(kind, item) {
   };
 }
 
+function interleave(lists) {
+  const items = [];
+  for (let index = 0; lists.some((list) => index < list.length); index += 1) {
+    for (const list of lists) if (index < list.length) items.push(list[index]);
+  }
+  return items;
+}
+
+function allCursor(cursor) {
+  const fresh = Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, 0]));
+  if (!cursor) return fresh;
+  try {
+    const parsed = JSON.parse(cursor);
+    const pending = Object.fromEntries(
+      SEARCH_KINDS.filter((kind) => Number.isInteger(parsed[kind]) && parsed[kind] >= 0).map((kind) => [kind, parsed[kind]]),
+    );
+    return Object.keys(pending).length ? pending : fresh;
+  } catch {
+    return fresh;
+  }
+}
+
+async function searchKind(query, kind, offset) {
+  const page = await api(`/${PATH_BY_KIND[kind]}?query=${encodeURIComponent(query)}&limit=${SEARCH_PAGE}&offset=${offset}`);
+  const items = page[RESULTS_BY_KIND[kind]] ?? [];
+  return {
+    items: items.map((item) => searchItem(kind, item)),
+    next: offset + items.length < (page.count ?? 0) ? offset + SEARCH_PAGE : null,
+  };
+}
+
+async function searchAll(query, cursor) {
+  const pending = allCursor(cursor);
+  const lists = [];
+  const next = {};
+  let failure = null;
+  let answered = 0;
+  for (const kind of SEARCH_KINDS) {
+    if (!(kind in pending)) continue;
+    try {
+      const page = await searchKind(query, kind, pending[kind]);
+      answered += 1;
+      lists.push(page.items);
+      if (page.next !== null) next[kind] = page.next;
+    } catch (error) {
+      failure = error;
+      next[kind] = pending[kind];
+    }
+  }
+  if (answered === 0 && failure) throw failure;
+  return { items: interleave(lists), next: Object.keys(next).length ? JSON.stringify(next) : null };
+}
+
 function release(item, role) {
   const label = labelOf(item);
   return {
@@ -233,14 +293,11 @@ export default {
   },
 
   async search({ query, kind, cursor }) {
+    if (!kind) return searchAll(query, cursor);
     if (!PATH_BY_KIND[kind]) host.fail("unsupported", kind);
     const offset = offsetOf(cursor);
-    const page = await api(`/${PATH_BY_KIND[kind]}?query=${encodeURIComponent(query)}&limit=${SEARCH_PAGE}&offset=${offset}`);
-    const items = page[RESULTS_BY_KIND[kind]] ?? [];
-    return {
-      items: items.map((item) => searchItem(kind, item)),
-      next: offset + items.length < (page.count ?? 0) ? String(offset + SEARCH_PAGE) : null,
-    };
+    const page = await searchKind(query, kind, offset);
+    return { items: page.items, next: page.next === null ? null : String(page.next) };
   },
 
   async lookup({ kind, barcode }) {

@@ -1,8 +1,9 @@
 {
   "id": "deezer",
   "name": "Deezer",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "apiVersion": 1,
+  "requiresPaidAccount": false,
   "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/deezer",
   "description": "Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta.",
   "sites": [
