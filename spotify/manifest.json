@@ -1,14 +1,20 @@
 {
   "id": "spotify",
   "name": "Spotify",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "apiVersion": 1,
   "requiresPaidAccount": true,
   "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/spotify",
   "description": "Enlaza artistas, álbumes y canciones de Spotify, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas que sigues y los álbumes y canciones que guardaste. Necesita tu cuenta de Spotify y una app tuya en developer.spotify.com; sin ellas, importa tu biblioteca desde YourLibrary.json de la exportación de datos de tu cuenta.",
   "sites": [
-    { "host": "api.spotify.com", "requests": 90, "perSeconds": 30, "daily": 1000 },
-    { "host": "i.scdn.co", "requests": 25, "perSeconds": 1 }
+    {
+      "host": "api.spotify.com",
+      "limits": [
+        { "requests": 90, "seconds": 30, "scope": "account" },
+        { "requests": 1000, "seconds": 86400, "scope": "account" }
+      ]
+    },
+    { "host": "i.scdn.co", "limits": [{ "requests": 25, "seconds": 1, "scope": "general" }] }
   ],
   "linkHosts": ["open.spotify.com"],
   "account": {

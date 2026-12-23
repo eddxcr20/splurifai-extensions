@@ -4,13 +4,13 @@ El código fuente y los archivos firmados de las extensiones de Splurifai. Una e
 
 ## Extensiones
 
-- **Deezer 1.5.0** · [código](deezer/) · [archivo](repository/deezer-1.5.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
+- **Deezer 1.6.0** · [código](deezer/) · [archivo](repository/deezer-1.6.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta.
 - **Archivos locales 1.5.0** · [código](local-files/) · [archivo](repository/local-files-1.5.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza las canciones de tu catálogo con los archivos de música de las carpetas que le des: los reconoce por sus etiquetas (MP3, AAC, FLAC, Ogg, Opus, M4A, WAV y AIFF) o, sin ellas, por su nombre, e importa las canciones que haya en ellas. No contacta ningún sitio y tus archivos no salen del dispositivo.
-- **MusicBrainz 1.5.0** · [código](musicbrainz/) · [archivo](repository/musicbrainz-1.5.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
+- **MusicBrainz 1.6.0** · [código](musicbrainz/) · [archivo](repository/musicbrainz-1.6.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza artistas, álbumes, canciones y disqueras de MusicBrainz, busca en su catálogo, revisa los lanzamientos oficiales de artistas y disqueras y encuentra la disquera de un álbum por su código de barras. Usa la API pública, sin cuenta, a una petición por segundo. Las portadas vienen de Cover Art Archive, que las sirve desde los servidores del Internet Archive; en la búsqueda se piden solo las que se ven y un resultado sin portada muestra su ícono. No incluye imágenes de artistas ni de disqueras, solo de álbumes y sencillos.
-- **Spotify 1.7.0** · [código](spotify/) · [archivo](repository/spotify-1.7.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
+- **Spotify 1.8.0** · [código](spotify/) · [archivo](repository/spotify-1.8.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza artistas, álbumes y canciones de Spotify, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas que sigues y los álbumes y canciones que guardaste. Necesita tu cuenta de Spotify y una app tuya en developer.spotify.com; sin ellas, importa tu biblioteca desde YourLibrary.json de la exportación de datos de tu cuenta.
 
 ## Instalar
