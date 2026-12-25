@@ -1,6 +1,6 @@
 const MUSIC = "https://ok.ru/music";
 const LINK = /^https?:\/\/(?:m\.)?ok\.ru\/music\/(artist|album|track)\/(\d+)\/?(?:[?#].*)?$/i;
-const PATHS = { artist: "artist", album: "album", song: "track" };
+const PATHS = { artist: ["artist"], album: ["album", "track"], song: ["track"] };
 const COVER = /^https:\/\/vki999\.okcdn\.ru\/i\?r=[A-Za-z0-9_-]+$/;
 const LOOSE_SONGS = "Другие песни";
 const SINGLE = "Сингл";
@@ -27,7 +27,7 @@ function parseLink(url) {
 function locate(url, kind) {
   const link = parseLink(url);
   if (!link) host.fail("notFound", "No es un enlace de la música de ok.ru");
-  if (link.path !== PATHS[kind]) host.fail("kindMismatch", `El enlace es de ${link.path}`);
+  if (!PATHS[kind].includes(link.path)) host.fail("kindMismatch", `El enlace es de ${link.path}`);
   return link;
 }
 
@@ -126,6 +126,7 @@ function songsOf(body) {
       const title = /data-l="t,title"[^>]*href="([^"]*)"[^>]*><span itemprop="name">([\s\S]*?)<\/span>/.exec(row);
       const artists = [...row.matchAll(/class="track-with-cover_artist[^"]*"[^>]*href="([^"]*)"><span itemprop="name">([\s\S]*?)<\/span>/g)];
       const duration = /itemprop="duration"[^>]*>([^<]*)</.exec(row)?.[1];
+      const image = /<img src="([^"]*)"[^>]*class="track-with-cover_img"/.exec(row)?.[1];
       const link = title ? musicLink(unescape(title[1])) : null;
       return link?.path === "track"
         ? {
@@ -133,6 +134,7 @@ function songsOf(body) {
             title: textOf(title[2]),
             artists: artists.map((match) => credit(match[1], match[2])),
             durationSec: seconds(duration),
+            imageUrl: imageOf(image),
           }
         : null;
     })
@@ -150,6 +152,7 @@ async function albumPage(url) {
 
 async function resolveAlbum(url) {
   const link = locate(url, "album");
+  if (link.path === "track") return resolveSingle(link);
   const { body, block, head, title, year, loose } = await albumPage(link.url);
   if (loose) host.fail("unsupportedRelease", "Son las canciones sueltas de un artista, no un lanzamiento");
   return {
@@ -183,21 +186,60 @@ function breadcrumbAlbum(body) {
   return album ? { url: musicLink(album["@id"]).url, title: album.name } : null;
 }
 
-async function resolveSong(url) {
-  const link = locate(url, "song");
+async function trackOf(link) {
   const body = await fetchPage(link.url);
   const head = header(blockOf(body, "MusicTrack"));
   const listed = breadcrumbAlbum(body);
   const album = listed ? await albumPage(listed.url) : null;
   const song = album ? songsOf(album.block).find((each) => each.url === link.url) : null;
   return {
-    kind: "song",
-    url: link.url,
+    body,
     title: titleOf(head),
     artists: headerCredits(head),
-    date: null,
     durationSec: song?.durationSec ?? null,
     album: album && !album.loose ? { url: listed.url, title: album.title } : null,
+  };
+}
+
+async function resolveSingle(link) {
+  const track = await trackOf(link);
+  if (track.album) host.fail("kindMismatch", "Es una canción de un álbum");
+  return {
+    kind: "album",
+    url: link.url,
+    title: track.title,
+    artists: track.artists,
+    date: null,
+    label: null,
+    releaseType: "single",
+    catalogNumber: null,
+    barcode: null,
+    imageUrl: coverOf(track.body),
+    tracks: [
+      {
+        url: link.url,
+        title: track.title,
+        isrc: null,
+        artists: track.artists,
+        position: 1,
+        disc: 1,
+        durationSec: track.durationSec,
+      },
+    ],
+  };
+}
+
+async function resolveSong(url) {
+  const link = locate(url, "song");
+  const track = await trackOf(link);
+  return {
+    kind: "song",
+    url: link.url,
+    title: track.title,
+    artists: track.artists,
+    date: null,
+    durationSec: track.durationSec,
+    album: track.album ?? { url: link.url, title: track.title },
   };
 }
 
@@ -215,7 +257,7 @@ function sectionOf(body, name) {
   return body.slice(start, end < 0 ? body.length : end);
 }
 
-function cardsOf(section, role) {
+function cardsOf(section) {
   return section
     .split('<div class="ugrid_i">')
     .slice(1)
@@ -223,35 +265,65 @@ function cardsOf(section, role) {
       const title = /class="caption album-title"><a[^>]*href="([^"]*)"[^>]*><span itemprop="name">([\s\S]*?)<\/span>/.exec(card);
       const artist = /itemprop="byArtist"[^>]*><a[^>]*><span itemprop="name">([\s\S]*?)<\/span>/.exec(card)?.[1];
       const details = [...card.matchAll(/additional-info_item[^>]*>([^<]*)</g)].map((match) => match[1].trim());
-      const image = /<img src="([^"]*)"/.exec(card)?.[1];
       const link = title ? musicLink(unescape(title[1])) : null;
-      const name = title ? textOf(title[2]) : null;
-      const year = details.find((detail) => YEAR.test(detail)) ?? null;
-      if (link?.path !== "album" || isLooseSongs(name, year)) return null;
-      return {
-        url: link.url,
-        title: name,
-        artists: artist === undefined ? [] : [{ name: textOf(artist) }],
-        date: year,
-        releaseType: details.some((detail) => detail === SINGLE) ? "single" : null,
-        catalogNumber: null,
-        role,
-        imageUrl: imageOf(image),
-      };
+      return link?.path === "album"
+        ? {
+            url: link.url,
+            title: textOf(title[2]),
+            artist: artist === undefined ? null : textOf(artist),
+            year: details.find((detail) => YEAR.test(detail)) ?? null,
+            single: details.includes(SINGLE),
+            image: /<img src="([^"]*)"/.exec(card)?.[1],
+          }
+        : null;
     })
-    .filter((item) => item !== null);
+    .filter((card) => card !== null);
+}
+
+function releaseOf(card, role) {
+  return {
+    url: card.url,
+    title: card.title,
+    artists: card.artist === null ? [] : [{ name: card.artist }],
+    date: card.year,
+    releaseType: card.single ? "single" : null,
+    catalogNumber: null,
+    role,
+    imageUrl: imageOf(card.image),
+  };
+}
+
+async function singlesOf(group) {
+  const { block } = await albumPage(group.url);
+  return songsOf(block).map((song) => ({
+    url: song.url,
+    title: song.title,
+    artists: song.artists.map((artist) => ({ name: artist.name })),
+    date: null,
+    releaseType: "single",
+    catalogNumber: null,
+    role: "author",
+    imageUrl: song.imageUrl,
+  }));
 }
 
 async function releasesOf(url, guests) {
   const link = locate(url, "artist");
   const body = blockOf(await fetchPage(link.url), "MusicArtist");
+  const albums = cardsOf(sectionOf(body, "Альбомы"));
+  const groups = albums.filter((card) => isLooseSongs(card.title, card.year));
   const found = new Map();
-  const cards = [
-    ...cardsOf(sectionOf(body, "Альбомы"), "author"),
-    ...(guests ? cardsOf(sectionOf(body, "Сборники"), "guest") : []),
+  const items = [
+    ...albums.filter((card) => !groups.includes(card)).map((card) => releaseOf(card, "author")),
+    ...(await Promise.all(groups.map(singlesOf))).flat(),
+    ...(guests
+      ? cardsOf(sectionOf(body, "Сборники"))
+          .filter((card) => !isLooseSongs(card.title, card.year))
+          .map((card) => releaseOf(card, "guest"))
+      : []),
   ];
-  for (const card of cards) {
-    if (!found.has(card.url)) found.set(card.url, card);
+  for (const item of items) {
+    if (!found.has(item.url)) found.set(item.url, item);
   }
   return { items: [...found.values()], next: null };
 }
