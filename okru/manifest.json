@@ -1,0 +1,45 @@
+{
+  "id": "okru",
+  "name": "ok.ru",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "requiresPaidAccount": false,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/okru",
+  "description": "Enlaza artistas, álbumes y canciones de la música de ok.ru pegando su enlace, y revisa los lanzamientos de un artista. Solo funciona con enlaces directos: ok.ru no tiene una API para buscar. Lee sus páginas públicas, sin cuenta.",
+  "sites": [
+    {
+      "host": "ok.ru",
+      "limits": [
+        {
+          "requests": 1,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    },
+    {
+      "host": "vki999.okcdn.ru",
+      "limits": [
+        {
+          "requests": 10,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    }
+  ],
+  "linkHosts": [
+    "ok.ru",
+    "m.ok.ru"
+  ],
+  "operations": {
+    "resolve": [
+      "artist",
+      "album",
+      "song"
+    ],
+    "releases": [
+      "artist"
+    ]
+  }
+}
