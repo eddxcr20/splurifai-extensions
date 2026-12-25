@@ -6,6 +6,7 @@ const PHOTO = /^https:\/\/f4\.bcbits\.com\/img\/(\d+)_\d+\.jpg$/;
 const MONTHS = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
 const ENTITIES = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: "\u00a0" };
 const LABEL_NAV = "a";
+const RELEASES = ["album", "track"];
 
 function parseLink(url) {
   const match = LINK.exec(url ?? "");
@@ -86,10 +87,10 @@ async function page(url) {
   return { link: parseLink(response.url) ?? parseLink(url), body: response.body };
 }
 
-function locate(url, path) {
+function locate(url, ...paths) {
   const link = parseLink(url);
   if (!link) host.fail("notFound", "No es un enlace de Bandcamp");
-  if (link.path !== path) host.fail("kindMismatch", `El enlace es de ${link.path}`);
+  if (!paths.includes(link.path)) host.fail("kindMismatch", `El enlace es de ${link.path}`);
   return link;
 }
 
@@ -176,7 +177,9 @@ function albumTrack(info, band, recordings, known, artists) {
 }
 
 async function resolveAlbum(url) {
-  const { link, body } = await page(locate(url, "album").url);
+  const target = locate(url, "album", "track");
+  if (target.path === "track") return resolveSingle(target);
+  const { link, body } = await page(target.url);
   const { tralbum, data } = itemData(body, "album");
   const known = knownCredits(data);
   const artists = [credit(data.byArtist?.name ?? tralbum.artist, known)];
@@ -200,26 +203,56 @@ async function resolveAlbum(url) {
   };
 }
 
-async function resolveSong(url) {
-  const { link, body } = await page(locate(url, "track").url);
+async function trackOf(target) {
+  const { link, body } = await page(target.url);
   const { tralbum, data } = itemData(body, "track");
   const known = knownCredits(data);
   const info = tralbum.trackinfo[0] ?? {};
   const album = tralbum.album_url ? within(link.band, tralbum.album_url) : null;
   return {
-    kind: "song",
-    url: link.url,
-    title: data.name,
+    link,
+    tralbum,
+    data,
     artists: [credit(info.artist ?? data.byArtist?.name ?? tralbum.artist, known)],
-    date: isoDate(data.datePublished),
     durationSec: seconds(info.duration),
     album: album?.path === "album" ? { url: album.url, title: data.inAlbum?.name ?? null } : null,
   };
 }
 
+async function resolveSingle(target) {
+  const { link, tralbum, data, artists, durationSec, album } = await trackOf(target);
+  if (album) host.fail("kindMismatch", "Es una canción de un álbum");
+  return {
+    kind: "album",
+    url: link.url,
+    title: data.name,
+    artists,
+    date: isoDate(data.datePublished),
+    label: labelOf({ albumRelease: data.inAlbum?.albumRelease, publisher: data.publisher }),
+    releaseType: "single",
+    catalogNumber: null,
+    barcode: barcodeOf(tralbum.current?.upc),
+    imageUrl: cover(tralbum.art_id),
+    tracks: [{ url: link.url, title: data.name, isrc: null, artists, position: 1, disc: 1, durationSec }],
+  };
+}
+
+async function resolveSong(url) {
+  const { link, data, artists, durationSec, album } = await trackOf(locate(url, "track"));
+  return {
+    kind: "song",
+    url: link.url,
+    title: data.name,
+    artists,
+    date: isoDate(data.datePublished),
+    durationSec,
+    album: album ?? { url: link.url, title: data.name },
+  };
+}
+
 function gridReleases(body, band) {
   const items = [];
-  for (const match of body.matchAll(/<li data-item-id="album-\d+"[\s\S]*?<\/li>/g)) {
+  for (const match of body.matchAll(/<li data-item-id="(?:album|track)-\d+"[\s\S]*?<\/li>/g)) {
     const item = match[0];
     const href = /<a href="([^"]*)"/.exec(item)?.[1];
     const title = /<p class="title">([\s\S]*?)(?:<br>|<\/p>)/.exec(item)?.[1];
@@ -239,7 +272,7 @@ function gridReleases(body, band) {
 
 function listedReleases(body, band) {
   return (attribute(body, "data-client-items") ?? [])
-    .filter((item) => item.type === "album" && typeof item.page_url === "string" && typeof item.title === "string")
+    .filter((item) => RELEASES.includes(item.type) && typeof item.page_url === "string" && typeof item.title === "string")
     .map((item) => ({
       link: within(band, item.page_url),
       title: item.title,
@@ -252,13 +285,13 @@ async function releasesOf(url, kind) {
   const { link, band, body } = await bandPage(url, kind);
   const found = new Map();
   for (const item of [...gridReleases(body, link.band), ...listedReleases(body, link.band)]) {
-    if (item.link?.path !== "album" || found.has(item.link.url)) continue;
+    if (!RELEASES.includes(item.link?.path) || found.has(item.link.url)) continue;
     found.set(item.link.url, {
       url: item.link.url,
       title: item.title,
       artists: [{ name: item.artist ?? band.name }],
       date: null,
-      releaseType: null,
+      releaseType: item.link.path === "track" ? "single" : null,
       catalogNumber: null,
       role: kind === "artist" ? "author" : null,
       imageUrl: item.imageUrl,
