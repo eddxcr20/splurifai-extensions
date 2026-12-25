@@ -4,6 +4,8 @@ El código fuente y los archivos firmados de las extensiones de Splurifai. Una e
 
 ## Extensiones
 
+- **Bandcamp 1.0.0** · [código](bandcamp/) · [archivo](repository/bandcamp-1.0.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
+  Enlaza artistas, disqueras, álbumes y canciones de Bandcamp pegando su enlace, y revisa los lanzamientos de un artista o una disquera. Solo funciona con enlaces directos: Bandcamp no tiene una API para buscar. Lee sus páginas públicas, sin cuenta.
 - **Deezer 1.6.0** · [código](deezer/) · [archivo](repository/deezer-1.6.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta.
 - **Archivos locales 1.5.0** · [código](local-files/) · [archivo](repository/local-files-1.5.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`

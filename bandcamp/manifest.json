@@ -1,0 +1,47 @@
+{
+  "id": "bandcamp",
+  "name": "Bandcamp",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "requiresPaidAccount": false,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/bandcamp",
+  "description": "Enlaza artistas, disqueras, álbumes y canciones de Bandcamp pegando su enlace, y revisa los lanzamientos de un artista o una disquera. Solo funciona con enlaces directos: Bandcamp no tiene una API para buscar. Lee sus páginas públicas, sin cuenta.",
+  "sites": [
+    {
+      "host": "bandcamp.com",
+      "subdomains": "direct",
+      "limits": [
+        {
+          "requests": 1,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    },
+    {
+      "host": "f4.bcbits.com",
+      "limits": [
+        {
+          "requests": 10,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    }
+  ],
+  "linkHosts": [
+    "*.bandcamp.com"
+  ],
+  "operations": {
+    "resolve": [
+      "artist",
+      "album",
+      "song",
+      "label"
+    ],
+    "releases": [
+      "artist",
+      "label"
+    ]
+  }
+}
