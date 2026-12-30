@@ -328,11 +328,20 @@ function offerOf(track, sound, head) {
   };
 }
 
-async function offers(args) {
-  const link = songLinkOf(args?.links);
-  if (!link) return { offers: [] };
+async function downloadableSound(links) {
+  const link = songLinkOf(links);
+  if (!link) return null;
   const sound = dataOf((await fetchPage(link.url)).body, "sound");
-  if (sound.downloadable !== true || sound.has_downloads_left !== true) return { offers: [] };
+  return sound.downloadable === true && sound.has_downloads_left === true ? sound : null;
+}
+
+async function downloadable(args) {
+  return { downloadable: (await downloadableSound(args?.links)) !== null };
+}
+
+async function offers(args) {
+  const sound = await downloadableSound(args?.links);
+  if (sound === null) return { offers: [] };
   const track = String(sound.id);
   if (!TRACK.test(track)) host.fail("badResponse", NO_DATA);
   const head = await fileRange(await downloadLink(track), 0, HEAD_BYTES);
@@ -359,6 +368,7 @@ async function status(args) {
 
 export default {
   offers,
+  downloadable,
   open,
   status,
 
