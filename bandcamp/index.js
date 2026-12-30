@@ -270,6 +270,25 @@ function gridReleases(body, band) {
   return items;
 }
 
+function indexReleases(body, band) {
+  const items = [];
+  for (const match of body.matchAll(/<div class="ipCell"[\s\S]*?<div class="ipCellLabel2">[\s\S]*?<\/div>/g)) {
+    const cell = match[0];
+    const named = /<div class="ipCellLabel1"><a href="([^"]*)">([\s\S]*?)<\/a>/.exec(cell);
+    const artist = /<div class="ipCellLabel2"><a [^>]*>([\s\S]*?)<\/a>/.exec(cell)?.[1];
+    const art = /\/img\/a(\d+)_\d+\.jpg/.exec(cell)?.[1];
+    if (named) {
+      items.push({
+        link: within(band, unescape(named[1])),
+        title: textOf(named[2]),
+        artist: artist ? textOf(artist) : null,
+        imageUrl: art ? `${IMAGES}/a${art}_10.jpg` : null,
+      });
+    }
+  }
+  return items;
+}
+
 function listedReleases(body, band) {
   return (attribute(body, "data-client-items") ?? [])
     .filter((item) => RELEASES.includes(item.type) && typeof item.page_url === "string" && typeof item.title === "string")
@@ -283,8 +302,13 @@ function listedReleases(body, band) {
 
 async function releasesOf(url, kind) {
   const { link, band, body } = await bandPage(url, kind);
+  const home = await page(link.band);
   const found = new Map();
-  for (const item of [...gridReleases(body, link.band), ...listedReleases(body, link.band)]) {
+  for (const item of [
+    ...gridReleases(body, link.band),
+    ...listedReleases(body, link.band),
+    ...indexReleases(home.body, link.band),
+  ]) {
     if (!RELEASES.includes(item.link?.path) || found.has(item.link.url)) continue;
     found.set(item.link.url, {
       url: item.link.url,
