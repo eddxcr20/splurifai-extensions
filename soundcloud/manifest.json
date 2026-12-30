@@ -1,0 +1,54 @@
+{
+  "id": "soundcloud",
+  "name": "SoundCloud",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "requiresPaidAccount": false,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/soundcloud",
+  "description": "Enlaza artistas, álbumes y canciones de SoundCloud pegando su enlace, también el corto de on.soundcloud.com. Solo funciona con enlaces directos: lee sus páginas públicas, sin cuenta, así que no busca ni trae la discografía de un artista. Cada cuenta de SoundCloud entra como artista, y un álbum solo se cura si su página trae todas sus canciones (hasta 5); uno más largo o una lista de reproducción se agregan canción por canción.",
+  "sites": [
+    {
+      "host": "soundcloud.com",
+      "limits": [
+        {
+          "requests": 1,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    },
+    {
+      "host": "on.soundcloud.com",
+      "limits": [
+        {
+          "requests": 1,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    },
+    {
+      "host": "i1.sndcdn.com",
+      "limits": [
+        {
+          "requests": 10,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    }
+  ],
+  "linkHosts": [
+    "soundcloud.com",
+    "www.soundcloud.com",
+    "m.soundcloud.com",
+    "on.soundcloud.com"
+  ],
+  "operations": {
+    "resolve": [
+      "artist",
+      "album",
+      "song"
+    ]
+  }
+}
