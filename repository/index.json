@@ -63,6 +63,15 @@
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
       "url": "soundcloud-1.2.0.splurifai"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "description": "Enlaza, cura y busca artistas, álbumes y canciones de YouTube y YouTube Music, y revisa todos los lanzamientos de un artista. Lee lo mismo que muestra la web de YouTube Music, sin cuenta. Un video oficial se enlaza con su canción de YouTube Music; un video que no es canción (un set, un en vivo, una subida de otro canal) entra como canción de su canal, en un sencillo con esa sola canción. No trae disqueras ni da archivos para escuchar o descargar.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
+      "url": "youtube-1.0.0.splurifai"
     }
   ]
 }
