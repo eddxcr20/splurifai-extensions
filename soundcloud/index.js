@@ -8,6 +8,27 @@ const IMAGE = /^https:\/\/i1\.sndcdn\.com\/((?:artworks|avatars)-[A-Za-z0-9_-]+)
 const HYDRATION = /<script>window\.__sc_hydration\s*=\s*(\[[\s\S]*?\]);\s*<\/script>/;
 const DAY = /^(\d{4}-\d{2}-\d{2})/;
 const NO_DATA = "SoundCloud no dio los datos de la página";
+const DOWNLOADS = "https://api-v2.soundcloud.com/tracks";
+const MEDIA = /^https:\/\/cf-media\.sndcdn\.com\//;
+const TRACK = /^\d+$/;
+const RANGE = /^bytes (\d+)-\d+\/(\d+)$/;
+const HEAD_BYTES = 65536;
+const LINK_KEY = "download:";
+const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const FORMATS = {
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/wave": "wav",
+  "audio/flac": "flac",
+  "audio/x-flac": "flac",
+  "audio/mpeg": "mp3",
+  "audio/aiff": "aiff",
+  "audio/x-aiff": "aiff",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
+  "audio/ogg": "ogg",
+};
+const CODECS = { mp3: "mp3", m4a: "aac" };
 
 function text(value) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -192,7 +213,159 @@ async function resolveSong(url) {
   };
 }
 
+function parsedJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function songLinkOf(links) {
+  for (const link of Array.isArray(links) ? links : []) {
+    const parsed = linkOf(link);
+    if (parsed?.path === "song") return parsed;
+  }
+  return null;
+}
+
+async function downloadLink(track) {
+  const response = await host.http.fetch({ url: `${DOWNLOADS}/${track}/download` });
+  if (response.status === 401 || response.status === 403) host.fail("accountRequired", "SoundCloud rechazó la llave o la sesión");
+  failOnStatus(response.status);
+  const link = parsedJson(response.body)?.redirectUri;
+  if (typeof link !== "string" || !MEDIA.test(link)) host.fail("badResponse", "SoundCloud no dio el enlace del archivo");
+  await host.storage.set({ key: `${LINK_KEY}${track}`, value: link });
+  return link;
+}
+
+async function fileRange(url, start, end) {
+  const response = await host.http.fetch({ url, binary: true, headers: { range: `bytes=${start}-${end - 1}` } });
+  if (response.status === 403 || response.status === 410) return null;
+  failOnStatus(response.status === 206 ? 200 : response.status);
+  const range = RANGE.exec(response.headers?.["content-range"] ?? "");
+  if (response.status !== 206 || !range || Number(range[1]) !== start) host.fail("badResponse", "SoundCloud no dio el archivo por partes");
+  return { total: Number(range[2]), headers: response.headers, body: response.body };
+}
+
+function bytesOf(text) {
+  const bytes = new Uint8Array(Math.floor((text.length * 3) / 4));
+  let value = 0;
+  let bits = 0;
+  let at = 0;
+  for (const char of text) {
+    const digit = BASE64.indexOf(char);
+    if (digit < 0) continue;
+    value = ((value << 6) | digit) & 0xffffff;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes[at] = (value >> bits) & 0xff;
+      at += 1;
+    }
+  }
+  return bytes.subarray(0, at);
+}
+
+function ascii(bytes, at, length) {
+  return String.fromCharCode(...bytes.subarray(at, at + length));
+}
+
+function little(bytes, at, length) {
+  let value = 0;
+  for (let index = length - 1; index >= 0; index -= 1) value = value * 256 + bytes[at + index];
+  return value;
+}
+
+function wavOf(bytes) {
+  if (ascii(bytes, 0, 4) !== "RIFF" || ascii(bytes, 8, 4) !== "WAVE") return {};
+  for (let at = 12; at + 24 <= bytes.length; at += 8 + little(bytes, at + 4, 4) + (little(bytes, at + 4, 4) % 2)) {
+    if (ascii(bytes, at, 4) === "fmt ") {
+      return { channels: little(bytes, at + 10, 2), sampleRate: little(bytes, at + 12, 4), bitDepth: little(bytes, at + 22, 2) };
+    }
+  }
+  return {};
+}
+
+function flacOf(bytes) {
+  if (ascii(bytes, 0, 4) !== "fLaC" || (bytes[4] & 0x7f) !== 0 || bytes.length < 22) return {};
+  return {
+    sampleRate: (bytes[18] << 12) | (bytes[19] << 4) | (bytes[20] >> 4),
+    channels: ((bytes[20] >> 1) & 7) + 1,
+    bitDepth: (((bytes[20] & 1) << 4) | (bytes[21] >> 4)) + 1,
+  };
+}
+
+const AUDIO = { wav: wavOf, flac: flacOf };
+
+function fileNameOf(disposition) {
+  const encoded = /filename\*=utf-8''([^;]+)/i.exec(disposition ?? "")?.[1];
+  if (encoded === undefined) return null;
+  try {
+    return text(decodeURIComponent(encoded));
+  } catch {
+    return null;
+  }
+}
+
+function offerOf(track, sound, head) {
+  const format = FORMATS[(head.headers?.["content-type"] ?? "").split(";")[0].trim().toLowerCase()] ?? null;
+  const audio = AUDIO[format]?.(bytesOf(head.body ?? "")) ?? {};
+  const duration = sound.full_duration ?? sound.duration;
+  return {
+    id: track,
+    size: head.total,
+    container: format,
+    codec: CODECS[format] ?? null,
+    bitrate: null,
+    variableBitrate: null,
+    sampleRate: audio.sampleRate ?? null,
+    bitDepth: audio.bitDepth ?? null,
+    channels: audio.channels ?? null,
+    durationMs: Number.isFinite(duration) && duration > 0 ? duration : null,
+    release: null,
+    fileName: fileNameOf(head.headers?.["content-disposition"]),
+  };
+}
+
+async function offers(args) {
+  const link = songLinkOf(args?.links);
+  if (!link) return { offers: [] };
+  const sound = dataOf((await fetchPage(link.url)).body, "sound");
+  if (sound.downloadable !== true || sound.has_downloads_left !== true) return { offers: [] };
+  const track = String(sound.id);
+  if (!TRACK.test(track)) host.fail("badResponse", NO_DATA);
+  const head = await fileRange(await downloadLink(track), 0, HEAD_BYTES);
+  if (head === null) host.fail("unavailable", "SoundCloud rechazó el enlace del archivo");
+  return { offers: [offerOf(track, sound, head)] };
+}
+
+async function open(args) {
+  const track = typeof args?.offerId === "string" && TRACK.test(args.offerId) ? args.offerId : null;
+  if (track === null) host.fail("notFound", "Falta la oferta");
+  const { start, end } = args;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) host.fail("unsupported", "Rango no válido");
+  const kept = await host.storage.get({ key: `${LINK_KEY}${track}` });
+  if (kept === null) host.fail("notFound", "SoundCloud no dio esta descarga");
+  const range = (await fileRange(kept, start, end)) ?? (await fileRange(await downloadLink(track), start, end));
+  if (range === null) host.fail("unavailable", "SoundCloud rechazó el enlace del archivo");
+  return { start, totalSize: range.total, data: range.body };
+}
+
+async function status(args) {
+  if (typeof args?.offerId !== "string" || args.offerId === "") host.fail("notFound", "Falta la oferta");
+  return { phase: "ready", provider: { name: null }, progress: null, queuePosition: null, waitSeconds: null };
+}
+
 export default {
+  offers,
+  open,
+  status,
+
+  async cancel() {
+    return null;
+  },
+
   async resolve({ url, kind }) {
     if (kind === "artist") return resolveArtist(url);
     if (kind === "album") return resolveAlbum(url);

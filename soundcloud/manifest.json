@@ -1,11 +1,11 @@
 {
   "id": "soundcloud",
   "name": "SoundCloud",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 1,
   "requiresPaidAccount": false,
   "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/soundcloud",
-  "description": "Enlaza artistas, álbumes y canciones de SoundCloud pegando su enlace, también el corto de on.soundcloud.com. Solo funciona con enlaces directos: lee sus páginas públicas, sin cuenta, así que no busca ni trae la discografía de un artista. Cada cuenta de SoundCloud entra como artista, y un álbum solo se cura si su página trae todas sus canciones (hasta 5); uno más largo o una lista de reproducción se agregan canción por canción.",
+  "description": "Enlaza artistas, álbumes y canciones de SoundCloud pegando su enlace, también el corto de on.soundcloud.com. Solo funciona con enlaces directos: lee sus páginas públicas, sin cuenta, así que no busca ni trae la discografía de un artista. Cada cuenta de SoundCloud entra como artista, y un álbum solo se cura si su página trae todas sus canciones (hasta 5); uno más largo o una lista de reproducción se agregan canción por canción. Si pegas la llave de la web y tu sesión, al descargar una canción con enlace de SoundCloud baja el archivo que el artista ofrece para descargar; nunca se usa para escuchar en streaming.",
   "sites": [
     {
       "host": "soundcloud.com",
@@ -36,6 +36,26 @@
           "scope": "general"
         }
       ]
+    },
+    {
+      "host": "api-v2.soundcloud.com",
+      "limits": [
+        {
+          "requests": 1,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
+    },
+    {
+      "host": "cf-media.sndcdn.com",
+      "limits": [
+        {
+          "requests": 10,
+          "seconds": 1,
+          "scope": "general"
+        }
+      ]
     }
   ],
   "linkHosts": [
@@ -44,10 +64,32 @@
     "m.soundcloud.com",
     "on.soundcloud.com"
   ],
+  "account": {
+    "kind": "token",
+    "hosts": [
+      "api-v2.soundcloud.com"
+    ],
+    "scheme": "OAuth",
+    "clientIdParam": "client_id",
+    "help": "Solo para descargar el archivo que el artista ofrece en SoundCloud. Con tu sesión iniciada en soundcloud.com abre el inspector del navegador (F12): en la pestaña Red filtra por api-v2 y copia el valor de client_id de cualquier petición; en Almacenamiento (Aplicación en Chrome) → Cookies → https://soundcloud.com copia el valor de oauth_token. El client_id es la llave de la web de SoundCloud, no tuya: usarla va contra sus términos, SoundCloud la cambia cada tanto y puede bloquear tu cuenta o tu IP. Cada descarga cuenta como una descarga tuya desde SoundCloud."
+  },
+  "filesOnDownload": true,
   "operations": {
     "resolve": [
       "artist",
       "album",
+      "song"
+    ],
+    "offers": [
+      "song"
+    ],
+    "open": [
+      "song"
+    ],
+    "status": [
+      "song"
+    ],
+    "cancel": [
       "song"
     ]
   }
