@@ -1,0 +1,30 @@
+{
+  "id": "itunes",
+  "name": "iTunes",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "requiresPaidAccount": false,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/itunes",
+  "description": "Enlaza, cura y busca artistas, álbumes y canciones de Apple Music y del iTunes Store, y revisa los lanzamientos de un artista. Usa la API pública de iTunes, sin cuenta. No da archivos para escuchar o descargar.",
+  "sites": [
+    {
+      "host": "itunes.apple.com",
+      "limits": [
+        { "requests": 1, "seconds": 1, "scope": "general" },
+        { "requests": 20, "seconds": 60, "scope": "general" }
+      ]
+    },
+    { "host": "is1-ssl.mzstatic.com", "limits": [{ "requests": 10, "seconds": 1, "scope": "general" }] },
+    { "host": "is2-ssl.mzstatic.com", "limits": [{ "requests": 10, "seconds": 1, "scope": "general" }] },
+    { "host": "is3-ssl.mzstatic.com", "limits": [{ "requests": 10, "seconds": 1, "scope": "general" }] },
+    { "host": "is4-ssl.mzstatic.com", "limits": [{ "requests": 10, "seconds": 1, "scope": "general" }] },
+    { "host": "is5-ssl.mzstatic.com", "limits": [{ "requests": 10, "seconds": 1, "scope": "general" }] }
+  ],
+  "linkHosts": ["music.apple.com", "itunes.apple.com", "geo.music.apple.com"],
+  "albumLabels": false,
+  "operations": {
+    "resolve": ["artist", "album", "song"],
+    "search": ["artist", "album", "song"],
+    "releases": ["artist"]
+  }
+}
