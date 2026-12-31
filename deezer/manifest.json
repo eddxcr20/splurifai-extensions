@@ -1,11 +1,11 @@
 {
   "id": "deezer",
   "name": "Deezer",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "apiVersion": 1,
   "requiresPaidAccount": false,
   "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/deezer",
-  "description": "Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta.",
+  "description": "Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta. La disquera de un álbum entra solo con su nombre, porque Deezer no tiene páginas de disqueras. No da archivos para escuchar o descargar.",
   "sites": [
     { "host": "api.deezer.com", "limits": [{ "requests": 50, "seconds": 5, "scope": "general" }] },
     { "host": "www.deezer.com" },

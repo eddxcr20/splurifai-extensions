@@ -1,11 +1,11 @@
 {
   "id": "itunes",
   "name": "iTunes",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 1,
   "requiresPaidAccount": false,
   "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/itunes",
-  "description": "Enlaza, cura y busca artistas, álbumes y canciones de Apple Music y del iTunes Store, y revisa los lanzamientos de un artista. Usa la API pública de iTunes, sin cuenta. No da archivos para escuchar o descargar.",
+  "description": "Enlaza, cura y busca artistas, álbumes y canciones de Apple Music y del iTunes Store, y revisa los lanzamientos de un artista. Usa la API pública de iTunes, sin cuenta. La discografía de un artista trae hasta sus 200 lanzamientos más recientes, y uno en el que sale de invitado solo se cura si Apple lo acredita en alguna de sus canciones. Los álbumes no traen disquera: Apple solo da su copyright. No da archivos para escuchar o descargar.",
   "sites": [
     {
       "host": "itunes.apple.com",

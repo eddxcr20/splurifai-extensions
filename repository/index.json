@@ -4,29 +4,29 @@
     {
       "id": "deezer",
       "name": "Deezer",
-      "description": "Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta.",
-      "version": "1.6.0",
+      "description": "Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta. La disquera de un álbum entra solo con su nombre, porque Deezer no tiene páginas de disqueras. No da archivos para escuchar o descargar.",
+      "version": "1.6.1",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "deezer-1.6.0.splurifai"
+      "url": "deezer-1.6.1.splurifai"
     },
     {
       "id": "musicbrainz",
       "name": "MusicBrainz",
-      "description": "Enlaza artistas, álbumes, canciones y disqueras de MusicBrainz, busca en su catálogo, revisa los lanzamientos oficiales de artistas y disqueras y encuentra la disquera de un álbum por su código de barras. Usa la API pública, sin cuenta, a una petición por segundo. Las portadas vienen de Cover Art Archive, que las sirve desde los servidores del Internet Archive; en la búsqueda se piden solo las que se ven y un resultado sin portada muestra su ícono. No incluye imágenes de artistas ni de disqueras, solo de álbumes y sencillos.",
-      "version": "1.6.0",
+      "description": "Enlaza artistas, álbumes, canciones y disqueras de MusicBrainz, busca en su catálogo, revisa los lanzamientos oficiales de artistas y disqueras y encuentra la disquera de un álbum por su código de barras. Usa la API pública, sin cuenta, a una petición por segundo. Las portadas vienen de Cover Art Archive, que las sirve desde los servidores del Internet Archive; en la búsqueda se piden solo las que se ven y un resultado sin portada muestra su ícono. No incluye imágenes de artistas ni de disqueras, solo de álbumes y sencillos. No da archivos para escuchar o descargar.",
+      "version": "1.6.1",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "musicbrainz-1.6.0.splurifai"
+      "url": "musicbrainz-1.6.1.splurifai"
     },
     {
       "id": "spotify",
       "name": "Spotify",
-      "description": "Enlaza artistas, álbumes y canciones de Spotify, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas que sigues y los álbumes y canciones que guardaste. Necesita tu cuenta de Spotify y una app tuya en developer.spotify.com; sin ellas, importa tu biblioteca desde YourLibrary.json de la exportación de datos de tu cuenta.",
-      "version": "1.8.0",
+      "description": "Enlaza artistas, álbumes y canciones de Spotify, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas que sigues y los álbumes y canciones que guardaste. Necesita tu cuenta de Spotify y una app tuya en developer.spotify.com; sin ellas, importa tu biblioteca desde YourLibrary.json de la exportación de datos de tu cuenta. Los álbumes no traen disquera: Spotify ya no la da a las apps en modo de desarrollo. No da archivos para escuchar o descargar.",
+      "version": "1.8.1",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "spotify-1.8.0.splurifai"
+      "url": "spotify-1.8.1.splurifai"
     },
     {
       "id": "local-files",
@@ -40,20 +40,20 @@
     {
       "id": "bandcamp",
       "name": "Bandcamp",
-      "description": "Enlaza artistas, disqueras, álbumes y canciones de Bandcamp pegando su enlace, y revisa los lanzamientos de un artista o una disquera. Solo funciona con enlaces directos: Bandcamp no tiene una API para buscar. Lee sus páginas públicas, sin cuenta.",
-      "version": "1.1.1",
+      "description": "Enlaza artistas, disqueras, álbumes y canciones de Bandcamp pegando su enlace, y revisa los lanzamientos de un artista o una disquera. Solo funciona con enlaces directos: Bandcamp no tiene una API para buscar. Lee sus páginas públicas, sin cuenta. No da archivos para escuchar o descargar.",
+      "version": "1.1.2",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "bandcamp-1.1.1.splurifai"
+      "url": "bandcamp-1.1.2.splurifai"
     },
     {
       "id": "okru",
       "name": "ok.ru",
-      "description": "Enlaza artistas, álbumes y canciones de la música de ok.ru pegando su enlace, y revisa los lanzamientos de un artista. Solo funciona con enlaces directos: ok.ru no tiene una API para buscar. Lee sus páginas públicas, sin cuenta.",
-      "version": "1.1.0",
+      "description": "Enlaza artistas, álbumes y canciones de la música de ok.ru pegando su enlace, y revisa los lanzamientos de un artista. Solo funciona con enlaces directos: ok.ru no tiene una API para buscar. Lee sus páginas públicas, sin cuenta. Las canciones sueltas de un artista entran cada una como un sencillo con esa sola canción y sin fecha, porque ok.ru no la publica. No trae disqueras ni da archivos para escuchar o descargar.",
+      "version": "1.1.1",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "okru-1.1.0.splurifai"
+      "url": "okru-1.1.1.splurifai"
     },
     {
       "id": "soundcloud",
@@ -76,20 +76,20 @@
     {
       "id": "tidal",
       "name": "Tidal",
-      "description": "Enlaza, cura y busca artistas, álbumes y canciones de Tidal, y revisa todos los lanzamientos de un artista. Usa la API oficial de Tidal con una app tuya en developer.tidal.com, que se crea con una cuenta gratis de Tidal. No da archivos para escuchar o descargar.",
-      "version": "1.0.0",
+      "description": "Enlaza, cura y busca artistas, álbumes y canciones de Tidal, y revisa todos los lanzamientos de un artista. Usa la API oficial de Tidal con una app tuya en developer.tidal.com, que se crea con una cuenta gratis de Tidal. Los álbumes no traen disquera. No da archivos para escuchar o descargar.",
+      "version": "1.0.1",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "tidal-1.0.0.splurifai"
+      "url": "tidal-1.0.1.splurifai"
     },
     {
       "id": "itunes",
       "name": "iTunes",
-      "description": "Enlaza, cura y busca artistas, álbumes y canciones de Apple Music y del iTunes Store, y revisa los lanzamientos de un artista. Usa la API pública de iTunes, sin cuenta. No da archivos para escuchar o descargar.",
-      "version": "1.0.1",
+      "description": "Enlaza, cura y busca artistas, álbumes y canciones de Apple Music y del iTunes Store, y revisa los lanzamientos de un artista. Usa la API pública de iTunes, sin cuenta. La discografía de un artista trae hasta sus 200 lanzamientos más recientes, y uno en el que sale de invitado solo se cura si Apple lo acredita en alguna de sus canciones. Los álbumes no traen disquera: Apple solo da su copyright. No da archivos para escuchar o descargar.",
+      "version": "1.0.2",
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
-      "url": "itunes-1.0.1.splurifai"
+      "url": "itunes-1.0.2.splurifai"
     }
   ]
 }
