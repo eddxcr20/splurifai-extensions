@@ -13,6 +13,7 @@ const SONG_IN_ALBUM = /[?&]i=(\d+)(?:[&#]|$)/;
 const TYPE_SUFFIX = / - (Single|EP)$/;
 const RELEASE_TYPES = { Single: "single", EP: "ep" };
 const SEPARATORS = /\s*,\s*(?:&\s+)?|\s+&\s+|\s+x\s+/;
+const GUEST_SEPARATORS = /\s*,\s*(?:(?:&|and)\s+)?|\s+&\s+|\s+x\s+|\s+and\s+(?!the\s)/;
 const LIST_BEFORE = /(?:^|,\s*|\s&\s*|\sx\s*)$/;
 const LIST_AFTER = /^(?:$|\s*,|\s+&\s|\s+x\s)/;
 const FEATURED = /[([]\s*feat\.\s+([^()[\]]+)[)\]]/gi;
@@ -62,9 +63,9 @@ function namesOf(results) {
   return new Map(results.filter((result) => result.wrapperType === "artist").map((result) => [result.artistId, result.artistName]));
 }
 
-function namesIn(text) {
+function namesIn(text, separators) {
   return text
-    .split(SEPARATORS)
+    .split(separators)
     .map((name) => name.trim())
     .filter((name) => name !== "");
 }
@@ -77,7 +78,7 @@ function placeOf(text, name) {
 }
 
 function unlinked(text) {
-  return namesIn(text).map((name) => ({ name }));
+  return namesIn(text, SEPARATORS).map((name) => ({ name }));
 }
 
 function creditsOf(text, artistId, names) {
@@ -95,7 +96,7 @@ function songCreditsOf(track, names) {
   const credits = creditsOf(track.artistName, track.artistId, names);
   const known = new Set(credits.map((credit) => credit.name.toLowerCase()));
   for (const [, guests] of track.trackName.matchAll(FEATURED)) {
-    for (const name of namesIn(guests)) {
+    for (const name of namesIn(guests, GUEST_SEPARATORS)) {
       if (known.has(name.toLowerCase())) continue;
       known.add(name.toLowerCase());
       credits.push({ name });

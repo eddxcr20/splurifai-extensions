@@ -8,7 +8,7 @@ El código fuente y los archivos firmados de las extensiones de Splurifai. Una e
   Enlaza artistas, disqueras, álbumes y canciones de Bandcamp pegando su enlace, y revisa los lanzamientos de un artista o una disquera. Solo funciona con enlaces directos: Bandcamp no tiene una API para buscar. Lee sus páginas públicas, sin cuenta.
 - **Deezer 1.6.0** · [código](deezer/) · [archivo](repository/deezer-1.6.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza artistas, álbumes y canciones de Deezer, busca en su catálogo, revisa los lanzamientos de un artista e importa los artistas, álbumes y canciones favoritos de un perfil público. Usa la API pública, sin cuenta.
-- **iTunes 1.0.0** · [código](itunes/) · [archivo](repository/itunes-1.0.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
+- **iTunes 1.0.1** · [código](itunes/) · [archivo](repository/itunes-1.0.1.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza, cura y busca artistas, álbumes y canciones de Apple Music y del iTunes Store, y revisa los lanzamientos de un artista. Usa la API pública de iTunes, sin cuenta. No da archivos para escuchar o descargar.
 - **Archivos locales 1.5.0** · [código](local-files/) · [archivo](repository/local-files-1.5.0.splurifai) · firmante `9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97`
   Enlaza las canciones de tu catálogo con los archivos de música de las carpetas que le des: los reconoce por sus etiquetas (MP3, AAC, FLAC, Ogg, Opus, M4A, WAV y AIFF) o, sin ellas, por su nombre, e importa las canciones que haya en ellas. No contacta ningún sitio y tus archivos no salen del dispositivo.
