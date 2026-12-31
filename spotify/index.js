@@ -11,6 +11,7 @@ const SEARCH_END = 1000;
 const LIST_PAGE = 50;
 const RELEASES_PAGE = 10;
 const IMPORT_PAGES = 10;
+const PAID_ACCOUNT = /premium/i;
 
 function parseLink(url) {
   const match = /^https?:\/\/open\.spotify\.com\/(?:intl-[a-z0-9-]+\/)?(?:embed\/)?(artist|album|track)\/([A-Za-z0-9]{22})(?:[/?#]|$)/.exec(
@@ -78,6 +79,7 @@ function failOnStatus(response) {
   if (status === 200) return;
   const message = `Spotify ${status} ${messageOf(response.body)}`.trim();
   if (status === 401) host.fail("accountRequired", message);
+  if (status === 403 && PAID_ACCOUNT.test(message)) host.fail("paidAccountRequired", message);
   if (status === 404) host.fail("notFound", message);
   if (status === 429) host.fail("rateLimited", message);
   if (status >= 500) host.fail("unavailable", message);
@@ -374,6 +376,11 @@ async function artistAlbums(id, guests) {
 }
 
 export default {
+  async checkAccount() {
+    await api("/me");
+    return {};
+  },
+
   async resolve({ url, kind }) {
     if (!RESOLVERS[kind]) host.fail("unsupported", kind);
     return RESOLVERS[kind](await locate(url, kind));
