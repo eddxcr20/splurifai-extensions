@@ -1,0 +1,29 @@
+{
+  "id": "tidal",
+  "name": "Tidal",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "requiresPaidAccount": false,
+  "source": "https://github.com/eddxcr20/splurifai-extensions/tree/main/tidal",
+  "description": "Enlaza, cura y busca artistas, álbumes y canciones de Tidal, y revisa todos los lanzamientos de un artista. Usa la API oficial de Tidal con una app tuya en developer.tidal.com, que se crea con una cuenta gratis de Tidal. No da archivos para escuchar o descargar.",
+  "sites": [
+    { "host": "openapi.tidal.com", "limits": [{ "requests": 1, "seconds": 1, "scope": "account" }] },
+    { "host": "resources.tidal.com", "limits": [{ "requests": 10, "seconds": 1, "scope": "general" }] }
+  ],
+  "linkHosts": ["tidal.com", "www.tidal.com", "listen.tidal.com"],
+  "account": {
+    "kind": "oauth",
+    "authorize": "https://login.tidal.com/authorize",
+    "token": "https://auth.tidal.com/v1/oauth2/token",
+    "scopes": [],
+    "hosts": ["openapi.tidal.com"],
+    "help": "Si no tienes cuenta de Tidal, crea una gratis en account.tidal.com. Entra con ella a developer.tidal.com/dashboard, crea una app, registra en ella la dirección de vuelta de abajo y pega aquí su client id."
+  },
+  "albumLabels": false,
+  "operations": {
+    "resolve": ["artist", "album", "song"],
+    "search": ["artist", "album", "song"],
+    "releases": ["artist"],
+    "lookup": ["song"]
+  }
+}

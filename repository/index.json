@@ -72,6 +72,15 @@
       "apiVersion": 1,
       "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
       "url": "youtube-1.0.0.splurifai"
+    },
+    {
+      "id": "tidal",
+      "name": "Tidal",
+      "description": "Enlaza, cura y busca artistas, álbumes y canciones de Tidal, y revisa todos los lanzamientos de un artista. Usa la API oficial de Tidal con una app tuya en developer.tidal.com, que se crea con una cuenta gratis de Tidal. No da archivos para escuchar o descargar.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "publicKey": "9b631e404fc58a75a4ec08e7663c7dd0bb575f70f530a34a89b5e066ab620a97",
+      "url": "tidal-1.0.0.splurifai"
     }
   ]
 }
